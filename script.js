@@ -1,0 +1,362 @@
+// Put your email address here to enable the contact form.
+const CONTACT_EMAIL = "";
+
+const nav = document.querySelector(".nav");
+const toggle = document.querySelector(".nav-toggle");
+const gates = [...document.querySelectorAll(".nav-menu a")];
+
+// Departures board: sections behind you have "Departed", the current one is "Boarding"
+function updateBoard() {
+  const tops = gates.map((a) => document.querySelector(a.hash).getBoundingClientRect().top);
+  let current = -1;
+  tops.forEach((top, i) => { if (top < innerHeight * 0.5) current = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = gates.length - 1;
+  gates.forEach((a, i) => {
+    const state = i === current ? "Boarding" : i < current ? "Departed" : "On time";
+    const el = a.querySelector(".state");
+    el.textContent = state;
+    el.classList.toggle("boarding", i === current);
+    a.setAttribute("aria-label", `${a.hash.slice(1)}, ${state}`);
+  });
+}
+
+// Split-flap effect: letters flip through the alphabet before settling
+function flipBoard() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".dest").forEach((el, row) => {
+    const word = (el.dataset.word ||= el.textContent);
+    let tick = 0;
+    clearInterval(el.timer);
+    el.timer = setInterval(() => {
+      const settled = Math.max(0, Math.floor((tick++ - row * 2) / 2));
+      el.textContent = [...word]
+        .map((c, i) => (i < settled ? c : "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)]))
+        .join("");
+      if (settled >= word.length) clearInterval(el.timer);
+    }, 40);
+  });
+}
+
+const setMenu = (open) => {
+  nav.classList.toggle("open", open);
+  toggle.setAttribute("aria-expanded", open);
+  if (open) { updateBoard(); flipBoard(); }
+};
+addEventListener("scroll", () => { if (nav.classList.contains("open")) updateBoard(); }, { passive: true });
+addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+document.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+// If the animation library fails to load, the page stays fully readable.
+const animate = window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (animate) {
+  gsap.registerPlugin(ScrollTrigger);
+  initReveals();
+  initPlane();
+}
+initForm();
+
+function initReveals() {
+  gsap.utils.toArray("[data-rise]").forEach((el) => {
+    gsap.from(el, { opacity: 0, y: 16, duration: 0.6, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+  });
+}
+
+// The plane takes off below About, does a landing and takeoff on every section, and parks at the end
+function initPlane() {
+  const SVG = "http://www.w3.org/2000/svg";
+  const svg = document.querySelector(".trail");
+  const line = svg.querySelector(".trail-line");
+  const reveal = svg.querySelector(".trail-reveal");
+  const field = svg.querySelector(".runways");
+  const mask = svg.querySelector("mask");
+  const plane = document.querySelector(".plane");
+  let keys = [], legs = [], strips = [], total = 0, current = 0, direction = 1;
+  const gauge = document.querySelector(".gauge");
+  let level = 0;
+  gauge.classList.add("on");
+
+  // Altitude depends on how far along the path the nearest runway is
+  function updateGauge() {
+    let away = Infinity, nearest;
+    for (const s of strips) {
+      const gap = Math.max(s.start - current, current - s.end, 0);
+      if (gap < away) { away = gap; nearest = s; }
+    }
+    const t = Math.min(1, away / 500);
+    const next = t * t * (3 - 2 * t);
+    const feet = Math.round(next * 100) * 100;
+    let phase = gauge.querySelector(".phase").textContent;
+    if (feet === 0) phase = "On ground";
+    else if (feet === 10000) phase = "Cruising";
+    else if (next > level + 0.001) phase = "Climbing";
+    else if (next < level - 0.001) phase = "Descending";
+    level = next;
+    const set = (sel, text) => {
+      const el = gauge.querySelector(sel);
+      if (el.textContent !== text) el.textContent = text;
+    };
+    set(".alt", `${feet.toLocaleString("en-US")} ft`);
+    set(".phase", phase);
+    set(".where", nearest.name);
+    gauge.style.setProperty("--level", next.toFixed(3));
+  }
+
+  const topOf = (sel) => document.querySelector(sel).getBoundingClientRect().top + scrollY;
+
+  function drawRunway(x1, x2, y, label) {
+    const make = (tag, attrs, parent) => {
+      const el = document.createElementNS(SVG, tag);
+      for (const key in attrs) el.setAttribute(key, attrs[key]);
+      parent.append(el);
+      return el;
+    };
+    const from = Math.min(x1, x2), width = Math.abs(x2 - x1);
+    const group = make("g", { class: "runway" }, field);
+    make("rect", { x: from, y, width, height: 14, rx: 4 }, group);
+    make("line", { x1: from + 10, x2: from + width - 10, y1: y + 7, y2: y + 7 }, group);
+    make("text", { x: from + width / 2, y: y + 30 }, group).textContent = label;
+    return group;
+  }
+
+  function build() {
+    svg.style.height = "0";
+    const W = document.documentElement.clientWidth;
+    const H = document.body.offsetHeight;
+    const vh = innerHeight;
+    const small = W < 720;
+    svg.style.height = `${H}px`;
+    mask.setAttribute("x", 0); mask.setAttribute("y", 0);
+    mask.setAttribute("width", W); mask.setAttribute("height", H);
+
+    // Vertical legs run down the middle of the side margins, clear of the text
+    const main = document.querySelector("main");
+    const gutter = (W - main.offsetWidth) / 2 + parseFloat(getComputedStyle(main).paddingLeft);
+    const left = gutter / 2, right = W - left;
+    const loop = Math.min(30, W * 0.045);
+    const sway = Math.min(14, gutter * 0.25);
+    const wheels = plane.offsetWidth * 0.3 + 2; // plane centre to ground
+
+    // Points marked "ground" are where the wheels are down
+    const heroY = topOf(".horizon") + document.querySelector(".horizon").offsetHeight - 50 - wheels;
+    const startX = W * 0.2, liftX = W * 0.48;
+    const points = [
+      { x: startX, y: heroY, ground: true },
+      { x: liftX, y: heroY, ground: true },
+      { x: right, y: heroY - 100 },
+    ];
+    const stops = [];
+    let x = right;
+    const sections = [["#projects", "RWY A2 · PROJECTS"],
+      ["#skills", "RWY A3 · SKILLS"]];
+    const bottomOf = (sel) => topOf(sel) + document.querySelector(sel).offsetHeight;
+    for (const [sel, label] of sections) {
+      const y = bottomOf(sel) - (small ? 70 : 80); // below the section content
+      const high = y - (small ? 52 : 70);
+      const next = x === right ? left : right;
+      const at = (f) => x + (next - x) * f;
+      const first = points.length;
+      points.push(
+        { x, y: high },
+        { x: at(0.28), y: high },
+        { x: at(0.43), y, ground: true },  // touchdown
+        { x: at(0.67), y, ground: true },  // liftoff
+        { x: at(0.82), y: high },
+        { x: next, y: high },
+      );
+      stops.push({ first, y, label, from: at(0.39), to: at(0.72) });
+      x = next;
+    }
+    // Contact is the last stop: the plane parks below the form
+    const landY = bottomOf("#contact") - (small ? 70 : 80);
+    const side = x === right ? -1 : 1;
+    const landX = x + side * (right - left) * (small ? 0.35 : 0.6);
+    points.push({ x, y: landY }, { x: landX, y: landY, ground: true });
+    const last = points.length - 1;
+
+    // Draw the path, noting the length at which each point is reached
+    let d = `M ${points[0].x} ${points[0].y}`;
+    let pen = points[0];
+    const reached = [0];
+    const curl = (to, plain) => {
+      const dx = to.x - pen.x, dy = to.y - pen.y;
+      if (!plain && Math.abs(dy) < 1 && Math.abs(dx) > loop * 5) {
+        // loop-the-loop on the way in
+        const s = Math.sign(dx) * loop, cx = pen.x + dx / 2, y = pen.y;
+        d += ` L ${cx} ${y} C ${cx + s * 1.7} ${y}, ${cx + s} ${y - 2 * loop}, ${cx} ${y - 2 * loop}`;
+        d += ` C ${cx - s} ${y - 2 * loop}, ${cx - s * 1.7} ${y}, ${cx} ${y}`;
+      } else if (!plain && Math.abs(dx) < 1 && Math.abs(dy) >= 150) {
+        const count = Math.floor(Math.abs(dy) / 150);
+        const h = dy / count;
+        for (let n = 0; n < count; n++) {
+          const y = pen.y + h * n, bend = pen.x + (n % 2 ? -sway : sway);
+          d += ` C ${bend} ${y + h / 3}, ${bend} ${y + h * 2 / 3}, ${pen.x} ${y + h}`;
+        }
+      }
+      d += ` L ${to.x} ${to.y}`;
+      pen = to;
+    };
+    const lengthOf = () => { line.setAttribute("d", d); return line.getTotalLength(); };
+    for (let i = 1; i <= last; i++) {
+      const p = points[i], prev = points[i - 1], next = points[i + 1];
+      const rolling = p.ground && prev.ground;
+      if (!next) {
+        curl(p, true);
+        reached.push(lengthOf());
+        break;
+      }
+      const toward = (q) => {
+        const dist = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const r = Math.min(46, dist / 2);
+        return { x: p.x + (q.x - p.x) / dist * r, y: p.y + (q.y - p.y) / dist * r };
+      };
+      const a = toward(prev), b = toward(next);
+      curl(a, rolling);
+      d += ` Q ${p.x} ${p.y} ${b.x} ${b.y}`;
+      pen = b;
+      reached.push(lengthOf());
+    }
+
+    reveal.setAttribute("d", d);
+    total = line.getTotalLength();
+    reveal.style.strokeDasharray = total;
+
+    // which way each stretch heads, so the plane stays the right way up
+    legs = [];
+    for (let i = 1; i <= last; i++) {
+      const side = Math.sign(Math.round(points[i].x - points[i - 1].x));
+      if (side) legs.push({ from: reached[i - 1], side });
+    }
+
+    // Runways, each with the stretch of flight spent on it
+    field.replaceChildren();
+    const strip = (from, to, y, label, start, end) => {
+      const name = label.split("· ").pop().toLowerCase();
+      strips.push({ el: drawRunway(from, to, y + wheels, label), start, end, name: name[0].toUpperCase() + name.slice(1) });
+    };
+    strips = [];
+    strip(startX - 50, liftX + 10, heroY, "RWY A1 · TAKEOFF", 0, reached[1]);
+    for (const s of stops) strip(s.from, s.to, s.y, s.label, reached[s.first + 2] - 25, reached[s.first + 3] - 35);
+    strip(landX - side * 100, landX + side * 60, landY, "RWY A4 · CONTACT", total - 60, total);
+
+    // Keyframes of [scroll position, distance flown]
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    keys = [[0, 0]];
+    const add = (scroll, len) => {
+      const before = keys[keys.length - 1][0];
+      keys.push([Math.min(maxScroll, Math.max(before + 1, scroll)), len]);
+    };
+    add(vh * 0.07, reached[1]);
+    add(vh * 0.18, reached[2]);
+    for (const s of stops) {
+      const here = Math.min(s.y - vh * 0.55, maxScroll - vh * 0.4);
+      add(here - vh * 0.28, reached[s.first]);
+      add(here - vh * 0.1, reached[s.first + 2] - 25);
+      add(here + vh * 0.14, reached[s.first + 3] - 35);
+      add(here + vh * 0.26, reached[s.first + 5]);
+    }
+    add(maxScroll - vh * 0.12, reached[last - 1]);
+    keys.push([maxScroll, total]);
+  }
+
+  function targetLength() {
+    const s = Math.max(0, scrollY);
+    for (let i = 1; i < keys.length; i++) {
+      const [s1, l1] = keys[i], [s0, l0] = keys[i - 1];
+      if (s <= s1) return l0 + (l1 - l0) * Math.min(1, (s - s0) / (s1 - s0 || 1));
+    }
+    return total;
+  }
+
+  function render() {
+    const target = targetLength();
+    current += (target - current) * 0.09;
+    if (Math.abs(target - current) < 0.5) current = target;
+    if (target > current + 2) direction = 1;
+    if (target < current - 2) direction = -1;
+    if (current < 30) direction = 1; // face forward again once back at the start
+
+    const p = line.getPointAtLength(current);
+    const a = line.getPointAtLength(Math.max(0, current - 14));
+    const b = line.getPointAtLength(Math.min(total, current + 14));
+    let angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+
+    // 1 with wheels down, 0 once airborne
+    let ground = 0;
+    for (const s of strips) {
+      const away = Math.max(s.start - current, current - s.end, 0);
+      const here = Math.max(0, 1 - away / 70);
+      s.el.classList.toggle("active", here > 0.5);
+      ground = Math.max(ground, here);
+    }
+
+    let flip = 1;
+    for (const leg of legs) if (current >= leg.from) flip = leg.side;
+    const parked = current >= total - 60;
+    if (direction < 0 && !parked) { angle += 180; flip = -flip; }
+
+    // The plane looks bigger in the air and settles flat on the runway
+    const size = 1.12 - ground * 0.17;
+    plane.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${angle}deg) scale(${size}, ${size * flip * (1 - ground * 0.18)})`;
+    plane.style.visibility = "visible";
+    plane.classList.toggle("landed", ground > 0.6);
+    reveal.style.strokeDashoffset = total - current;
+    updateGauge();
+  }
+
+  const rebuild = () => { build(); current = Math.min(current, total); };
+  new ResizeObserver(rebuild).observe(document.querySelector("main"));
+  addEventListener("resize", rebuild);
+  build();
+  gsap.from(plane, { opacity: 0, duration: 0.6, delay: 0.8 });
+  gsap.ticker.add(render);
+}
+
+function initForm() {
+  const form = document.querySelector("#contact-form");
+  const status = document.querySelector(".status");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const openMail = () => {
+      if (!CONTACT_EMAIL) {
+        status.textContent = "The contact email isn't set up yet, so nothing was sent.";
+        return;
+      }
+      const subject = encodeURIComponent(`Portfolio message from ${data.get("name")}`);
+      const body = encodeURIComponent(`${data.get("message")}\n\n${data.get("name")} (${data.get("email")})`);
+      status.textContent = "Opening your email app. Press send there to deliver it.";
+      location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    };
+
+    // Only fold the form away when a message can really be delivered
+    if (!animate || !CONTACT_EMAIL) return openMail();
+
+    button.disabled = true;
+    const box = form.getBoundingClientRect();
+    const flyer = document.querySelector(".plane").cloneNode(true);
+    flyer.className = "plane flyer";
+    flyer.removeAttribute("style");
+    document.body.append(flyer);
+    gsap.set(flyer, { visibility: "visible", left: box.left + box.width / 2, top: box.top + box.height / 2, margin: 0, xPercent: -50, yPercent: -50, opacity: 0, scale: 0.4 });
+
+    gsap.timeline({
+      onComplete() {
+        flyer.remove();
+        openMail();
+        form.reset();
+        button.disabled = false;
+        gsap.set(form, { clearProps: "all" });
+      },
+    })
+      .fromTo(form, { clipPath: "polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%)" },
+        { clipPath: "polygon(0% 0%, 0% 0%, 100% 50%, 0% 100%, 0% 100%)", duration: 0.5, ease: "power2.inOut" })
+      .to(form, { scale: 0.2, opacity: 0, duration: 0.35 })
+      .to(flyer, { opacity: 1, scale: 1, duration: 0.35 }, "-=0.2")
+      .to(flyer, { x: -60, y: 20, rotation: 10, duration: 0.3 })
+      .to(flyer, { x: innerWidth, y: -innerHeight, rotation: -35, duration: 1, ease: "power2.in" });
+  });
+}
