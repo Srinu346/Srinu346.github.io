@@ -24,9 +24,10 @@
       <p class="board-head" aria-hidden="true"><span>Gate</span><span>Destination</span><span>Status</span></p>
       <ul>
         <li><a href="#about" aria-label="About"><span class="gate">A1</span><span class="dest">About</span><span class="state"></span></a></li>
-        <li><a href="#projects" aria-label="Projects"><span class="gate">A2</span><span class="dest">Projects</span><span class="state"></span></a></li>
-        <li><a href="#skills" aria-label="Skills"><span class="gate">A3</span><span class="dest">Skills</span><span class="state"></span></a></li>
-        <li><a href="#contact" aria-label="Contact"><span class="gate">A4</span><span class="dest">Contact</span><span class="state"></span></a></li>
+        <li><a href="#services" aria-label="Services"><span class="gate">A2</span><span class="dest">Services</span><span class="state"></span></a></li>
+        <li><a href="#projects" aria-label="Projects"><span class="gate">A3</span><span class="dest">Projects</span><span class="state"></span></a></li>
+        <li><a href="#skills" aria-label="Skills"><span class="gate">A4</span><span class="dest">Skills</span><span class="state"></span></a></li>
+        <li><a href="#contact" aria-label="Contact"><span class="gate">A5</span><span class="dest">Contact</span><span class="state"></span></a></li>
       </ul>
     </div>
   </nav>
@@ -54,16 +55,26 @@
 
   <main id="top">
     <section id="about" class="about">
-      <h1>About</h1>
-      <p data-rise>I'm Srinivas Akella, a software engineer and fourth-year Computer Science student at IIIT Agartala, class of 2027. I build things that run code, move prices and pass messages.</p>
-      <p data-rise>I like the parts of software nobody sees: queues, containers, database transactions, and what happens when many requests arrive at once.</p>
-      <p data-rise>Running a stranger's code is easy. Running it so it can't reach your network, eat your memory or spawn processes forever is the part I enjoy.</p>
-      <ul class="socials" data-rise>
-        <li><a href="https://github.com/Srinu346" target="_blank" rel="noopener">GitHub &#8599;</a></li>
-        <li><a href="https://leetcode.com/u/srini345/" target="_blank" rel="noopener">LeetCode &#8599;</a></li>
-        <li><a href="https://www.linkedin.com/in/akellasrinivas03/" target="_blank" rel="noopener">LinkedIn &#8599;</a></li>
-        <li><a href="https://x.com/pikapika_346" target="_blank" rel="noopener">X &#8599;</a></li>
-      </ul>
+      <p class="eyebrow" data-rise>Srinivas Akella &middot; Software Engineer</p>
+      <h1 data-rise>I build backend-heavy web products for early-stage teams.</h1>
+      <p class="lead" data-rise>Job queues, sandboxed code execution and real-time data, built end to end with React, Node.js and PostgreSQL. I'm a fourth-year Computer Science student at IIIT Agartala, class of 2027.</p>
+      <p class="status" data-rise><i></i>Open to internships, full-time roles and freelance projects</p>
+      <div class="actions" data-rise>
+        <a class="btn primary" href="mailto:alsrinivas.346@gmail.com?subject=Hello%20Srinivas">Email me</a>
+        <a class="btn" href="Srinivas-Akella-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a>
+        <ul class="socials">
+          <li><a href="https://github.com/Srinu346" target="_blank" rel="noopener">GitHub &#8599;</a></li>
+          <li><a href="https://leetcode.com/u/srini345/" target="_blank" rel="noopener">LeetCode &#8599;</a></li>
+          <li><a href="https://www.linkedin.com/in/akellasrinivas03/" target="_blank" rel="noopener">LinkedIn &#8599;</a></li>
+          <li><a href="https://x.com/pikapika_346" target="_blank" rel="noopener">X &#8599;</a></li>
+        </ul>
+      </div>
+      <dl class="stats" data-rise>
+        <div><dt>600+</dt><dd>DSA problems solved</dd></div>
+        <div><dt>10+</dt><dd>pull requests to Keploy</dd></div>
+        <div><dt>5</dt><dd>verdicts in my online judge</dd></div>
+        <div><dt>8.39</dt><dd>CGPA at IIIT Agartala</dd></div>
+      </dl>
       <div class="horizon" aria-hidden="true">
         <svg class="cloud c1" viewBox="0 0 90 40"><path d="M18 34a14 14 0 0 1 2-28 20 20 0 0 1 36 2 15 15 0 0 1 18 26z"/></svg>
         <svg class="cloud c2" viewBox="0 0 90 40"><path d="M18 34a14 14 0 0 1 2-28 20 20 0 0 1 36 2 15 15 0 0 1 18 26z"/></svg>
@@ -74,39 +85,81 @@
       </div>
     </section>
 
+    <section id="services">
+      <h2 data-rise>How I can help</h2>
+      <div class="cards">
+        <article class="card" data-rise>
+          <h3>MVPs and web apps</h3>
+          <p>A React or Next.js front end with a Node.js and PostgreSQL back end, built end to end so a first version can ship.</p>
+        </article>
+        <article class="card" data-rise>
+          <h3>Backend and APIs</h3>
+          <p>REST APIs, token-based authentication with refresh rotation, and background jobs on Redis and BullMQ.</p>
+        </article>
+        <article class="card" data-rise>
+          <h3>Safe code execution</h3>
+          <p>Running untrusted code in Docker containers with no network and limits on CPU, memory and processes.</p>
+        </article>
+        <article class="card" data-rise>
+          <h3>Real-time data apps</h3>
+          <p>Live prices, interactive charts and portfolio views, the way I built TradeX.</p>
+        </article>
+      </div>
+    </section>
+
     <section id="projects">
       <h2 data-rise>Projects</h2>
-      <div class="projects">
-        <article class="project" data-rise>
+      <div class="cases">
+        <article class="case" data-rise>
           <div class="art" aria-hidden="true"><span>Queue</span><i></i><span>Sandbox</span><i></i><span>Verdict</span></div>
-          <h3>CodingArena, an online judge</h3>
-          <p>Submissions queue up in BullMQ. A worker compiles the C++, runs it in a throwaway Docker container with no network and capped CPU, memory and processes, then returns the verdict.</p>
-          <p class="tags">C++ &middot; Docker &middot; Redis &middot; BullMQ &middot; Node.js &middot; PostgreSQL</p>
-          <div class="links"><a href="https://github.com/Srinu346/CodingArena" target="_blank" rel="noopener">GitHub &#8599;</a></div>
-        </article>
-        <article class="project" data-rise>
-          <div class="art" aria-hidden="true"><svg viewBox="0 0 200 80"><polyline points="0,62 25,50 45,58 70,34 95,44 120,22 145,36 170,14 200,20"/></svg></div>
-          <h3>TradeX, a trading simulator</h3>
-          <p>A pretend market with moving prices, candlestick charts and a portfolio to manage. Buying a stock updates your balance and holdings in one database transaction.</p>
-          <p class="tags">React &middot; Express &middot; Prisma &middot; PostgreSQL</p>
-          <div class="links">
-            <a href="https://github.com/Srinu346/TradingApp" target="_blank" rel="noopener">GitHub &#8599;</a>
-            <a href="https://trading-app-blush.vercel.app" target="_blank" rel="noopener">Live &#8599;</a>
+          <div class="body">
+            <h3>CodingArena, an online judge</h3>
+            <p class="tags">C++ &middot; Python &middot; Docker &middot; Redis &middot; BullMQ &middot; Node.js &middot; PostgreSQL &middot; Prisma &middot; React</p>
+            <p><b>Problem.</b> Running a stranger's code is easy. Running it so it can't reach your network, eat your memory or spawn processes forever is the hard part.</p>
+            <ul>
+              <li>Queues submissions with BullMQ and Redis across a four-service Turborepo monorepo, so intake and execution scale separately.</li>
+              <li>Runs C++ and Python in network-isolated, resource-capped Docker containers and returns one of five verdicts.</li>
+              <li>Uses two-token JWT authentication with refresh rotation, live contest timers and refresh-safe deep links.</li>
+            </ul>
+            <div class="links"><a href="https://github.com/Srinu346/CodingArena" target="_blank" rel="noopener">GitHub &#8599;</a></div>
           </div>
         </article>
-        <article class="project" data-rise>
-          <div class="art chat" aria-hidden="true"><b>Anyone in this room?</b><b>Two of us now.</b></div>
+        <article class="case" data-rise>
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 200 80"><polyline points="0,62 25,50 45,58 70,34 95,44 120,22 145,36 170,14 200,20"/></svg></div>
+          <div class="body">
+            <h3>TradeX, a trading simulator</h3>
+            <p class="tags">React &middot; Express &middot; PostgreSQL &middot; Prisma &middot; Tailwind CSS</p>
+            <p><b>Problem.</b> Let people practise trading with virtual money, on prices that move like a real market.</p>
+            <ul>
+              <li>A market engine generates price moves of up to 2% and the OHLC data behind the charts.</li>
+              <li>Buying and selling update holdings, balance and profit and loss in a React dashboard.</li>
+              <li>TradingView Lightweight Charts offers candlestick, bar, area and line views, plus a news feed.</li>
+            </ul>
+            <div class="links">
+              <a href="https://github.com/Srinu346/TradingApp" target="_blank" rel="noopener">GitHub &#8599;</a>
+              <a href="https://trading-app-blush.vercel.app" target="_blank" rel="noopener">Live &#8599;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="more">
+        <article data-rise>
           <h3>ChatRoom</h3>
-          <p>Join a room by its ID and start talking. A WebSocket server tracks who is in each room and keeps everyone's member list current.</p>
+          <p>Join a room by its ID and talk. A WebSocket server tracks who is in each room.</p>
           <p class="tags">TypeScript &middot; WebSockets &middot; React</p>
           <div class="links"><a href="https://github.com/Srinu346/Chat-App-" target="_blank" rel="noopener">GitHub &#8599;</a></div>
         </article>
-        <article class="project" data-rise>
-          <div class="art" aria-hidden="true"><span class="prompt">&gt; a quiet runway at dawn_</span></div>
+        <article data-rise>
           <h3>AI Wallpaper Generator</h3>
           <p>Describe a scene, pick an aspect ratio, and Gemini turns it into a wallpaper.</p>
           <p class="tags">Next.js &middot; Gemini API</p>
-          <div class="links"><span class="muted">Repository link coming soon</span></div>
+          <div class="links"><a href="https://ai-wallpaper-generator-topaz.vercel.app" target="_blank" rel="noopener">Live &#8599;</a></div>
+        </article>
+        <article data-rise>
+          <h3>Open source</h3>
+          <p>10+ pull requests to Keploy with bug fixes and features. Part of GirlScript Summer of Code and a Hacktoberfest 2025 Super Contributor.</p>
+          <div class="links"><a href="https://github.com/Srinu346" target="_blank" rel="noopener">GitHub &#8599;</a></div>
         </article>
       </div>
     </section>
@@ -114,36 +167,23 @@
     <section id="skills">
       <h2 data-rise>Skills</h2>
       <dl class="skills">
-        <div data-rise><dt>Languages</dt><dd>C &middot; C++ &middot; Python &middot; JavaScript &middot; TypeScript</dd></div>
-        <div data-rise><dt>Frontend</dt><dd>React.js &middot; Next.js &middot; HTML &middot; CSS &middot; Tailwind CSS</dd></div>
+        <div data-rise><dt>Languages</dt><dd>C &middot; C++ &middot; Python &middot; JavaScript &middot; TypeScript &middot; Java &middot; HTML &middot; CSS</dd></div>
+        <div data-rise><dt>Frontend</dt><dd>React.js &middot; Next.js &middot; Tailwind CSS</dd></div>
         <div data-rise><dt>Backend</dt><dd>Node.js &middot; Express.js &middot; REST APIs</dd></div>
         <div data-rise><dt>Databases</dt><dd>PostgreSQL &middot; MongoDB &middot; MySQL</dd></div>
-        <div data-rise><dt>Tools</dt><dd>Git &middot; GitHub &middot; Docker &middot; Kubernetes &middot; Redis &middot; BullMQ &middot; Prisma &middot; AWS &middot; CI/CD</dd></div>
+        <div data-rise><dt>Tools</dt><dd>Git &middot; GitHub &middot; Docker &middot; Kubernetes &middot; Redis &middot; BullMQ &middot; Prisma &middot; AWS &middot; CI/CD &middot; Bash &middot; Postman</dd></div>
       </dl>
     </section>
 
     <section id="contact">
       <h2 data-rise>Contact</h2>
-      <div class="contact">
-        <div>
-          <p data-rise>Got a role, a project or a system design puzzle? Write it down and send it flying.</p>
-          <ul class="socials">
-            <li><a href="https://github.com/Srinu346" target="_blank" rel="noopener">GitHub &#8599;</a></li>
-            <li><a href="https://leetcode.com/u/srini345/" target="_blank" rel="noopener">LeetCode &#8599;</a></li>
-            <li><a href="https://www.linkedin.com/in/akellasrinivas03/" target="_blank" rel="noopener">LinkedIn &#8599;</a></li>
-            <li><a href="https://x.com/pikapika_346" target="_blank" rel="noopener">X &#8599;</a></li>
-          </ul>
-        </div>
-        <div class="form-wrap">
-          <form id="contact-form">
-            <label>Name<input name="name" required autocomplete="name"></label>
-            <label>Email<input name="email" type="email" required autocomplete="email"></label>
-            <label>Message<textarea name="message" rows="4" required></textarea></label>
-            <button type="submit">Send</button>
-          </form>
-          <p class="status" role="status"></p>
-        </div>
+      <p class="lead" data-rise>Hiring, or have a project in mind? Tell me what you're building and I'll get back to you.</p>
+      <div class="actions" data-rise>
+        <a class="btn primary" href="mailto:alsrinivas.346@gmail.com?subject=Hello%20Srinivas">alsrinivas.346@gmail.com</a>
+        <button class="btn" type="button" id="copy-email" data-email="alsrinivas.346@gmail.com">Copy address</button>
+        <a class="btn" href="Srinivas-Akella-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a>
       </div>
+      <p class="muted place" data-rise>Based in Visakhapatnam, India.</p>
     </section>
   </main>
 

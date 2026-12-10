@@ -1,6 +1,3 @@
-// Put your email address here to enable the contact form.
-const CONTACT_EMAIL = "";
-
 const nav = document.querySelector(".nav");
 const toggle = document.querySelector(".nav-toggle");
 const gates = [...document.querySelectorAll(".nav-menu a")];
@@ -55,7 +52,7 @@ if (animate) {
   initReveals();
   initPlane();
 }
-initForm();
+initCopy();
 
 function initReveals() {
   gsap.utils.toArray("[data-rise]").forEach((el) => {
@@ -148,8 +145,8 @@ function initPlane() {
     ];
     const stops = [];
     let x = right;
-    const sections = [["#projects", "RWY A2 · PROJECTS"],
-      ["#skills", "RWY A3 · SKILLS"]];
+    const sections = [["#services", "RWY A2 · SERVICES"],
+      ["#projects", "RWY A3 · PROJECTS"], ["#skills", "RWY A4 · SKILLS"]];
     const bottomOf = (sel) => topOf(sel) + document.querySelector(sel).offsetHeight;
     for (const [sel, label] of sections) {
       const y = bottomOf(sel) - (small ? 70 : 80); // below the section content
@@ -238,7 +235,7 @@ function initPlane() {
     strips = [];
     strip(startX - 50, liftX + 10, heroY, "RWY A1 · TAKEOFF", 0, reached[1]);
     for (const s of stops) strip(s.from, s.to, s.y, s.label, reached[s.first + 2] - 25, reached[s.first + 3] - 35);
-    strip(landX - side * 100, landX + side * 60, landY, "RWY A4 · CONTACT", total - 60, total);
+    strip(landX - side * 100, landX + side * 60, landY, "RWY A5 · CONTACT", total - 60, total);
 
     // Keyframes of [scroll position, distance flown]
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
@@ -313,50 +310,15 @@ function initPlane() {
   gsap.ticker.add(render);
 }
 
-function initForm() {
-  const form = document.querySelector("#contact-form");
-  const status = document.querySelector(".status");
-  const button = form.querySelector("button");
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const openMail = () => {
-      if (!CONTACT_EMAIL) {
-        status.textContent = "The contact email isn't set up yet, so nothing was sent.";
-        return;
-      }
-      const subject = encodeURIComponent(`Portfolio message from ${data.get("name")}`);
-      const body = encodeURIComponent(`${data.get("message")}\n\n${data.get("name")} (${data.get("email")})`);
-      status.textContent = "Opening your email app. Press send there to deliver it.";
-      location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    };
-
-    // Only fold the form away when a message can really be delivered
-    if (!animate || !CONTACT_EMAIL) return openMail();
-
-    button.disabled = true;
-    const box = form.getBoundingClientRect();
-    const flyer = document.querySelector(".plane").cloneNode(true);
-    flyer.className = "plane flyer";
-    flyer.removeAttribute("style");
-    document.body.append(flyer);
-    gsap.set(flyer, { visibility: "visible", left: box.left + box.width / 2, top: box.top + box.height / 2, margin: 0, xPercent: -50, yPercent: -50, opacity: 0, scale: 0.4 });
-
-    gsap.timeline({
-      onComplete() {
-        flyer.remove();
-        openMail();
-        form.reset();
-        button.disabled = false;
-        gsap.set(form, { clearProps: "all" });
-      },
-    })
-      .fromTo(form, { clipPath: "polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%)" },
-        { clipPath: "polygon(0% 0%, 0% 0%, 100% 50%, 0% 100%, 0% 100%)", duration: 0.5, ease: "power2.inOut" })
-      .to(form, { scale: 0.2, opacity: 0, duration: 0.35 })
-      .to(flyer, { opacity: 1, scale: 1, duration: 0.35 }, "-=0.2")
-      .to(flyer, { x: -60, y: 20, rotation: 10, duration: 0.3 })
-      .to(flyer, { x: innerWidth, y: -innerHeight, rotation: -35, duration: 1, ease: "power2.in" });
+function initCopy() {
+  const button = document.querySelector("#copy-email");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.email);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = button.dataset.email;
+    }
+    setTimeout(() => { button.textContent = "Copy address"; }, 2200);
   });
 }
