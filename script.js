@@ -47,17 +47,78 @@ document.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", (
 // If the animation library fails to load, the page stays fully readable.
 const animate = window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const root = document.documentElement;
+const introOn = animate && root.classList.contains("has-intro");
+const INTRO = introOn ? 2.1 : 0; // seconds before the first section animates in
+
 if (animate) {
   gsap.registerPlugin(ScrollTrigger);
+  if (introOn) playIntro();
   initReveals();
   initPlane();
+  initProgress();
+  if (INTRO) gsap.from(".nav", { y: -70, opacity: 0, duration: 0.7, ease: "power3.out", delay: INTRO + 0.4 });
+} else {
+  root.classList.remove("has-intro");
 }
+// If anything stops the intro from finishing, never leave the page covered.
+setTimeout(() => root.classList.remove("has-intro"), 7000);
 initCopy();
+initClock();
 
 function initReveals() {
   gsap.utils.toArray("[data-rise]").forEach((el) => {
-    gsap.from(el, { opacity: 0, y: 16, duration: 0.6, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 92%" } });
+    const first = !!el.closest("#about");
+    gsap.from(el, {
+      opacity: 0, y: first ? 28 : 16, duration: first ? 0.9 : 0.6, ease: "power3.out",
+      delay: first ? INTRO + (el.matches("h1") ? 0.1 : el.matches(".lead") ? 0.25 : el.matches(".actions") ? 0.4 : 0) : 0,
+      scrollTrigger: { trigger: el, start: "top 92%" }
+    });
   });
+}
+
+// A paper plane flies across a dark screen, then the screen lifts away like a curtain.
+function playIntro() {
+  const intro = document.querySelector(".intro");
+  const path = document.getElementById("intro-path");
+  const planeEl = document.getElementById("intro-plane");
+  const len = path.getTotalLength();
+  const state = { p: 0 };
+  const reveal = document.getElementById("intro-reveal");
+  reveal.style.strokeDasharray = len + " " + len;
+  const place = () => {
+    reveal.style.strokeDashoffset = String(len * (1 - state.p));
+    const at = path.getPointAtLength(state.p * len);
+    const ahead = path.getPointAtLength(Math.min(len, state.p * len + 2));
+    const deg = Math.atan2(ahead.y - at.y, ahead.x - at.x) * 180 / Math.PI;
+    planeEl.setAttribute("transform", "translate(" + at.x + " " + at.y + ") rotate(" + deg + ")");
+  };
+  place();
+  const done = () => {
+    root.classList.remove("has-intro");
+    try { sessionStorage.setItem("intro-seen", "1"); } catch (e) { /* ignore */ }
+    ScrollTrigger.refresh();
+  };
+  const tl = gsap.timeline({ onComplete: done });
+  tl.from(".intro-name", { y: 26, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.1)
+    .from(".intro-role", { y: 16, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.35)
+    .to(state, { p: 1, duration: 1.9, ease: "power1.inOut", onUpdate: place }, 0.15)
+    .to(intro, { yPercent: -100, duration: 0.8, ease: "power4.inOut" }, 1.7);
+  const skip = () => { tl.timeScale(5); };
+  intro.addEventListener("click", skip);
+  addEventListener("keydown", skip, { once: true });
+}
+
+// A thin bar along the top shows how far down the page you are.
+function initProgress() {
+  const bar = document.querySelector(".progress");
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, scrollY / max) : 0) + ")";
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
 }
 
 // The plane takes off below About, does a landing and takeoff on every section, and parks at the end
@@ -306,7 +367,7 @@ function initPlane() {
   new ResizeObserver(rebuild).observe(document.querySelector("main"));
   addEventListener("resize", rebuild);
   build();
-  gsap.from(plane, { opacity: 0, duration: 0.6, delay: 0.8 });
+  gsap.from(plane, { opacity: 0, duration: 0.6, delay: 0.8 + INTRO });
   gsap.ticker.add(render);
 }
 
@@ -321,4 +382,15 @@ function initCopy() {
     }
     setTimeout(() => { button.textContent = "Copy address"; }, 2200);
   });
+}
+
+function initClock() {
+  const el = document.getElementById("ist-clock");
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true
+  });
+  const tick = () => { el.textContent = fmt.format(new Date()).toUpperCase(); };
+  tick();
+  setInterval(tick, 1000);
 }

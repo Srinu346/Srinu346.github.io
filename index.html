@@ -7,11 +7,21 @@
   <meta name="description" content="Srinivas Akella, software engineer and Computer Science student at IIIT Agartala.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script>try{if(!sessionStorage.getItem("intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-intro")}catch(e){}</script>
 </head>
 <body>
+  <div class="intro" aria-hidden="true">
+    <svg class="intro-svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+      <mask id="intro-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="500"><path id="intro-reveal" d="M -40 235 C 150 245 230 80 400 140 S 620 250 700 125 S 790 30 860 15" fill="none" stroke="#fff" stroke-width="8"/></mask>
+      <path id="intro-path" d="M -40 235 C 150 245 230 80 400 140 S 620 250 700 125 S 790 30 860 15" fill="none" stroke="#ffc83d" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round" mask="url(#intro-mask)"/>
+      <g id="intro-plane"><polygon points="-16,-11 24,0 -16,11 -8,0" fill="#f3f0ea"/><polygon points="-8,0 24,0 -16,11" fill="#c9cfe6"/></g>
+    </svg>
+    <div class="intro-text"><span class="intro-name">Srinivas Akella</span><span class="intro-role">Software Engineer</span></div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
   <nav class="nav" aria-label="Main">
     <div class="nav-bar">
       <a href="#top" class="nav-name" aria-label="Back to top">
@@ -176,14 +186,19 @@
         <button class="btn" type="button" id="copy-email" data-email="alsrinivas.346@gmail.com">Copy address</button>
         <a class="btn" href="Srinivas-Akella-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a>
       </div>
-      <p class="muted place" data-rise>Based in Visakhapatnam, India.</p>
+      <p class="muted place" data-rise>Based in Visakhapatnam, India. Local time <time id="ist-clock" datetime="">--:--:--</time> IST.</p>
     </section>
   </main>
+
+  <aside class="dock">
+    <button type="button" class="dock-btn" id="dock-btn" aria-expanded="false" aria-haspopup="dialog"><span aria-hidden="true">&#9654;</span> Fly a paper plane</button>
+  </aside>
 
   <footer>&copy; 2026 Srinivas Akella &middot; Thanks for flying.</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="script.js"></script>
+  <script src="flight.js"></script>
 </body>
 </html>
