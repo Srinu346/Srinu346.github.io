@@ -1,48 +1,71 @@
 const nav = document.querySelector(".nav");
-const toggle = document.querySelector(".nav-toggle");
-const gates = [...document.querySelectorAll(".nav-menu a")];
+const menuBtn = document.querySelector(".menu-btn");
+const overlay = document.querySelector(".overlay");
+const links = [...overlay.querySelectorAll(".overlay-links a")];
+const sections = links.map((a) => document.querySelector(a.hash));
+const cells = [...document.querySelectorAll(".flap-cell")];
+const flapGate = document.querySelector(".flap-gate");
+const flapSr = document.querySelector(".flap-sr");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let current = -1;
 
-// Departures board: sections behind you have "Departed", the current one is "Boarding"
-function updateBoard() {
-  const tops = gates.map((a) => document.querySelector(a.hash).getBoundingClientRect().top);
-  let current = -1;
-  tops.forEach((top, i) => { if (top < innerHeight * 0.5) current = i; });
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = gates.length - 1;
-  gates.forEach((a, i) => {
-    const state = i === current ? "Boarding" : i < current ? "Departed" : "On time";
-    const el = a.querySelector(".state");
-    el.textContent = state;
-    el.classList.toggle("boarding", i === current);
-    a.setAttribute("aria-label", `${a.hash.slice(1)}, ${state}`);
+// Split-flap board: each letter flips through the alphabet before settling on the section name
+function setFlap(word) {
+  word = word.toUpperCase().padEnd(cells.length, " ");
+  cells.forEach((cell, i) => {
+    const goal = word[i];
+    clearInterval(cell.timer);
+    if (calm) { cell.textContent = goal; return; }
+    let n = 0;
+    const turns = 3 + i * 2 + Math.floor(Math.random() * 3);
+    cell.timer = setInterval(() => {
+      cell.classList.remove("flip");
+      void cell.offsetWidth;
+      cell.classList.add("flip");
+      if (n++ >= turns) { cell.textContent = goal; clearInterval(cell.timer); return; }
+      cell.textContent = ABC[Math.floor(Math.random() * 26)];
+    }, 55);
   });
 }
 
-// Split-flap effect: letters flip through the alphabet before settling
-function flipBoard() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.querySelectorAll(".dest").forEach((el, row) => {
-    const word = (el.dataset.word ||= el.textContent);
-    let tick = 0;
-    clearInterval(el.timer);
-    el.timer = setInterval(() => {
-      const settled = Math.max(0, Math.floor((tick++ - row * 2) / 2));
-      el.textContent = [...word]
-        .map((c, i) => (i < settled ? c : "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)]))
-        .join("");
-      if (settled >= word.length) clearInterval(el.timer);
-    }, 40);
+function whereAmI() {
+  nav.classList.toggle("scrolled", scrollY > 8);
+  let cur = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = sections.length - 1;
+  if (cur === current) return;
+  current = cur;
+  setFlap(links[cur].dataset.word);
+  flapGate.textContent = "A" + (cur + 1);
+  flapSr.textContent = "Now at " + links[cur].dataset.word;
+  links.forEach((a, i) => {
+    a.querySelector(".st").textContent = i === cur ? "Boarding" : i < cur ? "Departed" : "On time";
+    if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   });
 }
+addEventListener("scroll", whereAmI, { passive: true });
+addEventListener("resize", whereAmI);
+whereAmI();
 
-const setMenu = (open) => {
-  nav.classList.toggle("open", open);
-  toggle.setAttribute("aria-expanded", open);
-  if (open) { updateBoard(); flipBoard(); }
+// Full-screen menu
+const ovTime = document.querySelector(".ov-time");
+const setMenu = (open, viaKeyboard) => {
+  document.body.classList.toggle("menu-open", open);
+  menuBtn.setAttribute("aria-expanded", open);
+  menuBtn.querySelector(".lbl").textContent = open ? "Close" : "Menu";
+  overlay.setAttribute("aria-hidden", String(!open));
+  overlay.inert = !open;
+  if (open) {
+    if (ovTime) ovTime.textContent = "Local time " + new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date()) + " IST";
+    if (viaKeyboard) setTimeout(() => links[0].focus({ preventScroll: true }), 350);
+  }
 };
-addEventListener("scroll", () => { if (nav.classList.contains("open")) updateBoard(); }, { passive: true });
-addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
-toggle.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
-document.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+menuBtn.addEventListener("click", (e) => setMenu(!document.body.classList.contains("menu-open"), e.detail === 0));
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); }
+});
+overlay.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 // If the animation library fails to load, the page stays fully readable.
 const animate = window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -405,7 +428,7 @@ document.addEventListener("click", (e) => {
   else if (el.matches('a[href*="x.com"]')) gtag("event", "contact_x");
   else if (el.id === "copy-email") gtag("event", "copy_contact");
   else if (el.id === "dock-btn") gtag("event", "game_open");
-  else if (el.closest(".nav-menu")) gtag("event", "menu_nav", { target: el.getAttribute("href") });
+  else if (el.closest(".overlay")) gtag("event", "menu_nav", { target: el.getAttribute("href") });
 });
 
 // Typing animations: the headline types itself in, section headings type as they appear,
