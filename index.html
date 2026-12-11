@@ -11,6 +11,21 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script>try{if(!sessionStorage.getItem("intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("has-intro")}catch(e){}</script>
+  <!-- Google Analytics 4. Paste your Measurement ID (looks like G-XXXXXXXXXX) between the quotes. Leave it empty to keep analytics off. -->
+  <script>
+    (function () {
+      var id = "";
+      if (!id) return;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", id);
+    })();
+  </script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -65,7 +80,7 @@
 
   <main id="top">
     <section id="about" class="about">
-      <p class="eyebrow" data-rise>Srinivas Akella &middot; Software Engineer</p>
+      <p class="eyebrow" data-rise>Srinivas Akella &middot; <span class="role" data-roles="Software Engineer|Full-stack developer|Backend engineer|Open-source contributor">Software Engineer</span></p>
       <h1 data-rise>I design and build web products for early-stage teams.</h1>
       <p class="lead" data-rise>I'm a fourth-year Computer Science student at IIIT Agartala, class of 2027. I build full-stack web applications and backend systems, from the database to the user interface. I'm open to internships, full-time roles and freelance projects.</p>
       <div class="actions" data-rise>

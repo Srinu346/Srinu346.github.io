@@ -55,6 +55,7 @@ if (animate) {
   gsap.registerPlugin(ScrollTrigger);
   if (introOn) playIntro();
   initReveals();
+  initTyping();
   initPlane();
   initProgress();
   if (INTRO) gsap.from(".nav", { y: -70, opacity: 0, duration: 0.7, ease: "power3.out", delay: INTRO + 0.4 });
@@ -393,4 +394,92 @@ function initClock() {
   const tick = () => { el.textContent = fmt.format(new Date()).toUpperCase(); };
   tick();
   setInterval(tick, 1000);
+}
+
+// Optional analytics events. They only fire when a Google Analytics ID is set in index.html.
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("a, button");
+  if (!el || !window.gtag) return;
+  if (el.matches('a[href^="mailto:"]')) gtag("event", "contact_email");
+  else if (el.matches('a[href$=".pdf"]')) gtag("event", "resume_open");
+  else if (el.matches('a[href*="x.com"]')) gtag("event", "contact_x");
+  else if (el.id === "copy-email") gtag("event", "copy_contact");
+  else if (el.id === "dock-btn") gtag("event", "game_open");
+  else if (el.closest(".nav-menu")) gtag("event", "menu_nav", { target: el.getAttribute("href") });
+});
+
+// Typing animations: the headline types itself in, section headings type as they appear,
+// and the role next to the name cycles through a few titles.
+function splitChars(el) {
+  const text = el.textContent.trim();
+  el.setAttribute("aria-label", text);
+  el.textContent = "";
+  const chars = [];
+  text.split(" ").forEach((w, i, all) => {
+    const word = document.createElement("span");
+    word.className = "tword";
+    word.setAttribute("aria-hidden", "true");
+    [...w].forEach((ch) => {
+      const s = document.createElement("span");
+      s.className = "tchar";
+      s.textContent = ch;
+      word.append(s);
+      chars.push(s);
+    });
+    el.append(word);
+    if (i < all.length - 1) el.append(" ");
+  });
+  return chars;
+}
+
+function typeChars(chars, perChar) {
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i > 0) chars[i - 1].classList.remove("cur");
+    if (i >= chars.length) {
+      clearInterval(timer);
+      const last = chars[chars.length - 1];
+      last.classList.add("cur");
+      setTimeout(() => last.classList.remove("cur"), 1800);
+      return;
+    }
+    chars[i].classList.add("on", "cur");
+    i++;
+  }, perChar);
+}
+
+function cycleRole(el, startAfter) {
+  const roles = (el.dataset.roles || "").split("|").filter(Boolean);
+  if (roles.length < 2) return;
+  let r = 0;
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  (async function loop() {
+    await wait(startAfter);
+    for (;;) {
+      await wait(2200);
+      while (el.textContent.length) { el.textContent = el.textContent.slice(0, -1); await wait(28); }
+      r = (r + 1) % roles.length;
+      for (const ch of roles[r]) { el.textContent += ch; await wait(55); }
+    }
+  })();
+}
+
+function initTyping() {
+  const h1 = document.querySelector("#about h1");
+  if (h1) {
+    const chars = splitChars(h1);
+    gsap.delayedCall(INTRO + 0.25, () => typeChars(chars, 36));
+  }
+  gsap.utils.toArray("main section:not(#about) h2").forEach((h2) => {
+    const chars = splitChars(h2);
+    ScrollTrigger.create({ trigger: h2, start: "top 90%", once: true, onEnter: () => typeChars(chars, 30) });
+  });
+  const role = document.querySelector(".eyebrow .role");
+  if (role) cycleRole(role, (INTRO * 1000) + 4200);
+  // project images wipe in, and their bullet points follow one by one
+  gsap.utils.toArray(".case").forEach((c) => {
+    const img = c.querySelector(".shot");
+    if (img) gsap.from(img, { clipPath: "inset(0 100% 0 0 round 12px)", duration: 1, ease: "power3.inOut", scrollTrigger: { trigger: c, start: "top 80%" } });
+    gsap.from(c.querySelectorAll("li"), { opacity: 0, x: -16, duration: 0.5, stagger: 0.14, delay: 0.35, ease: "power2.out", scrollTrigger: { trigger: c, start: "top 75%" } });
+  });
 }
