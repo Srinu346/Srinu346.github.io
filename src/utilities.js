@@ -15,7 +15,6 @@ export function startUtilities() {
           "aria-label",
           dark ? "Switch to light mode" : "Switch to dark mode",
         );
-        btn.title = dark ? "Light mode" : "Dark mode";
       }
     }
     label();

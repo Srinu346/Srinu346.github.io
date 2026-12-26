@@ -1,3 +1,5 @@
+import { AirLetters } from "./AirLetters";
+import { Skylark } from "./Skylark";
 import { Role } from "./Role";
 export function About() {
   return (
@@ -9,7 +11,7 @@ export function About() {
         <span className="divider">·</span>
         <Role />
       </p>
-      <h1>I design and build web products for early-stage teams.</h1>
+      <AirLetters />
       <p className="lead">
         I'm a fourth-year Computer Science student at{" "}
         <span className="highlight">IIIT Agartala</span>, class of 2027. I build{" "}
@@ -137,6 +139,7 @@ export function About() {
             d="M0 45h40v3h38v2h35v-2h25v-2h20v2h44v-2h22v1h54v-3h42v16H0Z"
           />
         </svg>
+        <Skylark />
       </div>
     </section>
   );

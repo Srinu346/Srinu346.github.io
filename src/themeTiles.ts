@@ -12,6 +12,9 @@ function visibleParts(height: number) {
     const rect = item.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > height) continue;
     const copy = item.cloneNode(true) as HTMLElement;
+    // Keep the theme snapshots lightweight. Only the live heading needs physics.
+    const heading = copy.querySelector(".air-title");
+    if (heading) heading.textContent = heading.getAttribute("aria-label");
     if (item.matches("nav,.dock")) {
       parts.push({ node: copy, top: rect.top - 20, bottom: rect.bottom + 20 });
       continue;
