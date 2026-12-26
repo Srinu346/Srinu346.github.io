@@ -3,15 +3,24 @@ export function About() {
   return (
     <section className="about">
       <p className="eyebrow">
-        Srinivas Akella <span className="divider">·</span>
+        <span className="name-origin" aria-hidden="true">
+          Srinivas Akella
+        </span>{" "}
+        <span className="divider">·</span>
         <Role />
       </p>
       <h1>I design and build web products for early-stage teams.</h1>
       <p className="lead">
-        I'm a fourth-year Computer Science student at IIIT Agartala, class of
-        2027. I build full-stack web applications and backend systems, from the
-        database to the user interface. I'm open to internships, full-time roles
-        and freelance projects.
+        I'm a fourth-year Computer Science student at{" "}
+        <span className="highlight">IIIT Agartala</span>, class of 2027. I build{" "}
+        <span className="highlight">
+          full-stack web applications and backend systems
+        </span>
+        , from the database to the user interface. I'm open to{" "}
+        <span className="highlight">
+          internships, full-time roles and freelance projects
+        </span>
+        .
       </p>
       <div className="actions">
         <a

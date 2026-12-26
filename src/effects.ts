@@ -49,7 +49,7 @@ export function effects() {
         .querySelector(".intro")!
         .addEventListener("click", () => tl.progress(1), { once: true });
     }
-    gsap.from(".about > :not(.horizon)", {
+    gsap.from(".about > :not(.horizon,.eyebrow)", {
       y: 14,
       opacity: 0,
       duration: 0.58,
